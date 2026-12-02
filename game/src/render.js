@@ -224,9 +224,9 @@ function drawCrop(ctx, plot, r, t) {
   ctx.fillStyle = crop.leaf;
   ctx.lineWidth = 4;
   if (stage === 0) {
-    // Seed: three dots in the soil
-    ctx.fillStyle = '#e8dcc0';
+    // Seed: three dots in the soil, the middle one tinted the crop's colour
     for (let i = -1; i <= 1; i++) {
+      ctx.fillStyle = i === 0 ? crop.colour : '#e8dcc0';
       ctx.beginPath();
       ctx.arc(cx + i * 14, base - 6, 4, 0, Math.PI * 2);
       ctx.fill();
@@ -239,17 +239,23 @@ function drawCrop(ctx, plot, r, t) {
   ctx.moveTo(cx, base);
   ctx.quadraticCurveTo(cx + sway, base - h / 2, cx + sway * 1.5, base - h);
   ctx.stroke();
-  // Leaves
+  // Leaves: size and tilt vary per crop (broad melon leaves vs small
+  // frost leaves), so crops are recognisable before they ripen.
+  const leafS = crop.leafS || 1;
+  const tilt = ((crop.id.charCodeAt(0) * 7 + crop.id.length) % 10) / 10 * 0.6 - 0.3;
   const leaf = (dx, dy, s) => {
     ctx.beginPath();
-    ctx.ellipse(cx + dx, base - dy, 13 * s, 6 * s, dx > 0 ? -0.5 : 0.5, 0, Math.PI * 2);
+    ctx.ellipse(cx + dx, base - dy, 13 * s * leafS, 6 * s * leafS, (dx > 0 ? -0.5 : 0.5) + tilt, 0, Math.PI * 2);
     ctx.fill();
   };
   if (stage >= 1) { leaf(-12, 12, 0.8); leaf(12, 14, 0.8); }
-  if (stage >= 2) { leaf(-15, 26, 1); leaf(15, 30, 1); }
+  if (stage >= 2) {
+    leaf(-15, 26, 1); leaf(15, 30, 1);
+    if (leafS >= 1.15) leaf(0, 34, 0.9); // broad-leaf crops sprout a third, central leaf
+  }
   if (stage >= 3) {
-    // Bud
-    ctx.fillStyle = '#fff3c4';
+    // Bud tinted with the crop's own colour, never the same pale bud twice
+    ctx.fillStyle = crop.bud || '#fff3c4';
     ctx.beginPath();
     ctx.arc(cx + sway * 1.5, base - h - 4, 7, 0, Math.PI * 2);
     ctx.fill();

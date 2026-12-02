@@ -49,7 +49,13 @@ function refreshPanels() {
   $('coins').textContent = '🪙 ' + state.coins;
   $('glass').textContent = '🔆 Glass ' + state.glass + '%';
   $('compost').textContent = '🌱 Compost ' + state.compost + ' · Fertiliser ×' + state.fertiliser;
-  // Seed library
+  // Seed library — labels show TRUE days at the current glass: book days
+  // divided by the light factor, so "3.8d" at 60% glass is really 3.8 days.
+  const light = lightFactor(state);
+  const trueDays = (days) => {
+    const d = days / light;
+    return (Math.round(d * 10) / 10).toFixed(1).replace(/\.0$/, '') + 'd';
+  };
   for (const id of CROP_ORDER) {
     const c = CROPS[id];
     const row = $('seed-' + id);
@@ -58,6 +64,7 @@ function refreshPanels() {
     row.classList.toggle('locked', locked);
     row.classList.toggle('selected', state.selectedSeed === id && !locked);
     row.querySelector('.count').textContent = '×' + (state.seeds[id] || 0);
+    row.querySelector('.sname i').textContent = 'key ' + c.key + ' · ' + trueDays(c.days) + ' · ' + c.price + 'c';
     row.querySelector('.buy').textContent = locked ? '🔒' : 'buy ' + seedCost(id) + 'c';
     row.querySelector('.buy').disabled = locked || state.coins < seedCost(id);
   }
@@ -188,7 +195,7 @@ export function fertilisePlot(bedIndex, plotIndex) {
   state.fertiliser -= 1;
   plot.fertilised = true;
   plot.growth = Math.min(1, plot.growth + 0.34);
-  setMessage(state, 'Fed the ' + CROPS[plot.crop].name + ' — it surges a full stage.');
+  setMessage(state, 'Fed the ' + CROPS[plot.crop].name + ' — it surges ahead.');
   soundPlant();
   refreshPanels();
   return true;
@@ -266,7 +273,10 @@ export function endDay() {
   const weather = WEATHER[state.weather].growth;
   for (const { p } of allPlots()) {
     if (!p.crop) continue;
-    p.growth = Math.min(1, p.growth + dailyGrowth(p, light, weather));
+    // A crop grows 25% faster in its favourite season (favSeason is real).
+    let g = dailyGrowth(p, light, weather);
+    if (CROPS[p.crop].favSeason === state.seasonIndex) g *= 1.25;
+    p.growth = Math.min(1, p.growth + g);
     p.watered = false;
     p.fertilised = false;
   }
@@ -467,18 +477,19 @@ function applyScene(name) {
   } else if (name === 'hybrid') {
     state.day = 4; state.dayInSeason = 4; state.seasonIndex = 1;
     state.weather = 'clear'; state.glass = 70; state.coins = 52;
-    stagePlot(0, 0, 'ember', 1); stagePlot(0, 1, 'moon', 1);
-    stagePlot(0, 2, 'dawnfruit', 0.35); stagePlot(0, 3, 'frost', 0.6);
+    // Dawnfruit sprouts BETWEEN its ripe parents: ember left, moon right.
+    stagePlot(0, 0, 'ember', 1); stagePlot(0, 1, 'dawnfruit', 0.35);
+    stagePlot(0, 2, 'moon', 1); stagePlot(0, 3, 'frost', 0.6);
     stagePlot(1, 0, 'sunroot', 0.8); stagePlot(1, 1, 'ember', 0.5);
-    state.seeds = { ember: 2, moon: 2, frost: 4, sunroot: 1, dawnfruit: 1, starsquash: 0, glowberry: 0 };
+    state.seeds = { ember: 2, moon: 2, frost: 4, sunroot: 1, dawnfruit: 2, starsquash: 0, glowberry: 0 };
     state.basket = { ember: 1, moon: 1, frost: 2, sunroot: 0, dawnfruit: 0, starsquash: 0, glowberry: 0 };
-    const r = plotRect(0, 2);
-    state.hybridGlow = { bed: 0, plot: 2 };
+    const r = plotRect(0, 1);
+    state.hybridGlow = { bed: 0, plot: 1 };
     for (let i = 0; i < 14; i++) {
       state.sparkles.push({ x: r.x + 20 + Math.random() * (r.w - 40), y: r.y + 10 + Math.random() * 50, life: 1 });
     }
     state.sparrow.present = true; state.sparrow.hint = sparrowHint(state);
-    setMessage(state, 'Hybrid! Ember Pepper beside Moon Melon sprouted a Dawnfruit seed.');
+    setMessage(state, 'Cross-pollination! Ripe Ember Pepper beside ripe Moon Melon — a Dawnfruit seed joins your pouch (×2).');
     diary(state, 'cross-pollination! dawnfruit sprouted between ember and moon');
   } else if (name === 'festival') {
     state.day = 10; state.dayInSeason = 10; state.seasonIndex = 2;

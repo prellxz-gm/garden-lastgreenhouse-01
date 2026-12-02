@@ -38,7 +38,7 @@ export function createState() {
     festivalCrop: null, // crop id that pays double today (festival days only)
     // companions and animation
     sparrow: { present: false, hint: '' },
-    gardener: { watering: false, waterTimer: 0, target: null },
+    gardener: { watering: false, waterTimer: 0, target: null, keepWatering: false },
     sparkles: [], // { x, y, life } hybrid celebration particles
     hybridGlow: null, // { bed, plot } kept sparkling for the hybrid screenshot scene
     droplets: [], // { x, y, life } watering particles
