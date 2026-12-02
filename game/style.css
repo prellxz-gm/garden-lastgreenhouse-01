@@ -1,0 +1,191 @@
+/* The Last Greenhouse — warm seed-vault palette, tidy panels, beds as hero. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #241a10; }
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #f3e9d2;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+}
+#stage {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  background: #3a2a18;
+}
+#game { position: absolute; inset: 0; width: 1280px; height: 720px; }
+
+.panel {
+  position: absolute;
+  background: rgba(32, 22, 12, 0.82);
+  border: 1px solid rgba(255, 214, 130, 0.35);
+  border-radius: 10px;
+  padding: 8px 10px;
+  backdrop-filter: blur(2px);
+}
+.panel h2 {
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #ffd76a;
+  margin: 8px 0 5px;
+}
+.panel h2:first-child { margin-top: 0; }
+.dim { color: #c9b892; font-size: 11px; line-height: 1.45; }
+
+#topbar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  background: linear-gradient(180deg, rgba(28, 19, 10, 0.94), rgba(28, 19, 10, 0.78));
+  border-bottom: 1px solid rgba(255, 214, 130, 0.35);
+  z-index: 5;
+}
+.title { font-size: 22px; font-weight: bold; color: #ffe9b8; letter-spacing: 0.5px; }
+#calendar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: rgba(255, 214, 130, 0.14);
+  border: 1px solid rgba(255, 214, 130, 0.4);
+  border-radius: 20px;
+  padding: 7px 16px;
+  font-size: 14px;
+}
+#cal-season { font-weight: bold; color: #ffd76a; font-size: 16px; }
+#cal-festival { color: #c9b892; }
+#cal-festival.fest { color: #ff9ecf; font-weight: bold; }
+.vault { display: flex; gap: 14px; font-size: 14px; }
+.vault span { background: rgba(255, 214, 130, 0.12); border-radius: 14px; padding: 5px 10px; }
+
+#festival-banner {
+  display: none;
+  position: absolute;
+  top: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #e8491d;
+  color: #fff;
+  font-weight: bold;
+  font-size: 15px;
+  padding: 7px 20px;
+  border-radius: 20px;
+  z-index: 6;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+#leftpanel { left: 10px; top: 68px; width: 198px; max-height: 596px; overflow: hidden; }
+#rightpanel { right: 10px; top: 68px; width: 208px; }
+
+.seed-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  font-size: 13px;
+}
+.seed-row:hover { background: rgba(255, 214, 130, 0.1); }
+.seed-row.selected { border-color: #ffd76a; background: rgba(255, 214, 130, 0.16); }
+.seed-row.locked { opacity: 0.45; cursor: not-allowed; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; border: 1px solid rgba(255,255,255,0.4); }
+.sname { flex: 1; line-height: 1.25; font-size: 12px; white-space: nowrap; }
+.sname i { display: block; font-size: 10px; color: #c9b892; font-style: normal; }
+.count { font-weight: bold; color: #ffd76a; }
+.buy {
+  font-family: inherit;
+  font-size: 10px;
+  background: #7d9b57;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 3px 5px;
+  cursor: pointer;
+}
+.buy:disabled { background: #5a4a34; cursor: not-allowed; }
+
+.tools { margin-top: 4px; }
+.tool {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  font-size: 13px;
+  background: rgba(255, 214, 130, 0.08);
+  color: #f3e9d2;
+  border: 1px solid rgba(255, 214, 130, 0.25);
+  border-radius: 7px;
+  padding: 6px 8px;
+  margin: 3px 0;
+  cursor: pointer;
+}
+.tool i { float: right; font-style: normal; color: #c9b892; font-size: 11px; }
+.tool.active { background: #ffd76a; color: #241a10; border-color: #ffd76a; font-weight: bold; }
+.tool.active i { color: #5c3a1e; }
+#tool-hint { font-size: 11px; color: #c9b892; line-height: 1.4; margin-top: 4px; }
+
+.recipes { font-size: 12px; line-height: 1.6; }
+.recipes div { margin: 1px 0; }
+
+#basket { font-size: 13px; line-height: 1.7; min-height: 20px; }
+#basket .dot { display: inline-block; margin-right: 5px; }
+#basket-total { font-size: 11px; color: #c9b892; margin: 2px 0 6px; }
+#sell-btn, #endday-btn {
+  display: block;
+  width: 100%;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 8px;
+  margin: 6px 0;
+  cursor: pointer;
+}
+#sell-btn { background: #d9a441; color: #241a10; }
+#sell-btn:disabled { background: #5a4a34; color: #c9b892; cursor: not-allowed; }
+#endday-btn { background: #5b6b8c; color: #fff; }
+.shop {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  font-size: 12px;
+  background: rgba(127, 212, 255, 0.1);
+  color: #f3e9d2;
+  border: 1px solid rgba(127, 212, 255, 0.35);
+  border-radius: 7px;
+  padding: 7px 8px;
+  margin: 4px 0;
+  cursor: pointer;
+  line-height: 1.35;
+}
+.shop:disabled { opacity: 0.45; cursor: not-allowed; }
+#sparrow-box { display: none; background: rgba(255, 214, 130, 0.1); border-radius: 8px; padding: 6px 8px; margin: 6px 0; }
+#sparrow-hint { font-size: 12px; font-style: italic; line-height: 1.45; }
+
+#bottombar {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  background: linear-gradient(0deg, rgba(28, 19, 10, 0.94), rgba(28, 19, 10, 0.78));
+  border-top: 1px solid rgba(255, 214, 130, 0.35);
+  z-index: 5;
+  font-size: 13px;
+}
+#message { color: #ffe9b8; font-style: italic; max-width: 640px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.controls { color: #c9b892; font-size: 11px; }

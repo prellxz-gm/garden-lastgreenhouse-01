@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Greenhouse — a seed-vault gardening game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="720"></canvas>
+
+  <div id="topbar">
+    <div class="title">🌱 The Last Greenhouse</div>
+    <div id="calendar">
+      <span id="cal-season">Spring</span>
+      <span id="cal-day">Day 1 / 10</span>
+      <span id="cal-weather">Clear</span>
+      <span id="cal-festival">Festival in 9d</span>
+    </div>
+    <div class="vault">
+      <span id="coins">🪙 40</span>
+      <span id="glass">🔆 Glass 60%</span>
+      <span id="compost">🌱 Compost 2 · Fertiliser ×1</span>
+    </div>
+  </div>
+
+  <div id="festival-banner"></div>
+
+  <div id="leftpanel" class="panel">
+    <h2>Seed Library</h2>
+    <div class="seed-row" id="seed-ember">
+      <span class="dot" style="background:#e8491d"></span>
+      <span class="sname">Ember Pepper <i>key 1 · 3d · 12c</i></span>
+      <span class="count">×4</span>
+      <button class="buy">buy 4c</button>
+    </div>
+    <div class="seed-row" id="seed-moon">
+      <span class="dot" style="background:#c9d6ff"></span>
+      <span class="sname">Moon Melon <i>key 2 · 4d · 18c</i></span>
+      <span class="count">×3</span>
+      <button class="buy">buy 6c</button>
+    </div>
+    <div class="seed-row" id="seed-frost">
+      <span class="dot" style="background:#7fd4ff"></span>
+      <span class="sname">Frostberry <i>key 3 · 2d · 8c</i></span>
+      <span class="count">×5</span>
+      <button class="buy">buy 3c</button>
+    </div>
+    <div class="seed-row" id="seed-sunroot">
+      <span class="dot" style="background:#ffb400"></span>
+      <span class="sname">Sunroot <i>key 4 · 5d · 25c</i></span>
+      <span class="count">×2</span>
+      <button class="buy">buy 9c</button>
+    </div>
+    <div class="seed-row" id="seed-dawnfruit">
+      <span class="dot" style="background:#ff7ad9"></span>
+      <span class="sname">Dawnfruit ✦ <i>key 5 · 4d · 40c</i></span>
+      <span class="count">×0</span>
+      <button class="buy">buy 14c</button>
+    </div>
+    <div class="seed-row" id="seed-glowberry">
+      <span class="dot" style="background:#b6ff5e"></span>
+      <span class="sname">Glowberry ✦ <i>key 6 · 3d · 32c</i></span>
+      <span class="count">×0</span>
+      <button class="buy">buy 11c</button>
+    </div>
+    <div class="seed-row" id="seed-starsquash">
+      <span class="dot" style="background:#8a5cff"></span>
+      <span class="sname">Star Squash 🔒 <i>key 7 · 6d · 35c</i></span>
+      <span class="count">×0</span>
+      <button class="buy">🔒</button>
+    </div>
+    <div class="tools">
+      <h2>Tools</h2>
+      <button id="tool-plant" class="tool active">🌱 Plant <i>[1–7]</i></button>
+      <button id="tool-water" class="tool">💧 Water <i>[Space]</i></button>
+      <button id="tool-harvest" class="tool">🧺 Harvest <i>[H]</i></button>
+      <button id="tool-fertilise" class="tool">✦ Fertiliser <i>[F]</i></button>
+      <div id="tool-hint">Planting: Ember Pepper — click an empty plot.</div>
+    </div>
+    <div class="recipes">
+      <h2>Cross-pollination</h2>
+      <div>Ember Pepper + Moon Melon = Dawnfruit</div>
+      <div>Frostberry + Sunroot = Glowberry</div>
+      <div class="dim">Harvest a ripe crop beside a ripe partner — a hybrid seed may sprout.</div>
+    </div>
+  </div>
+
+  <div id="rightpanel" class="panel">
+    <h2>Harvest Basket</h2>
+    <div id="basket"></div>
+    <div id="basket-total">0 harvested</div>
+    <button id="sell-btn">💰 Sell harvest <i>[S]</i></button>
+    <div id="sparrow-box">
+      <h2>🐦 The Sparrow</h2>
+      <div id="sparrow-hint"></div>
+    </div>
+    <h2>Greenhouse Shop</h2>
+    <button id="repair-btn" class="shop">Repair glass — 10c (+20% light)</button>
+    <button id="bed-btn" class="shop">Restore third bed — 30c (unlocks Star Squash)</button>
+    <button id="fert-btn" class="shop">Make fertiliser — 2 compost</button>
+    <button id="endday-btn">🌙 End day <i>[N]</i></button>
+    <div class="dim">Watered crops grow overnight. Unwatered ones crawl. Sunny days surge; blizzards dim the glass.</div>
+  </div>
+
+  <div id="bottombar">
+    <span id="message">Welcome, Keeper.</span>
+    <span class="controls">Click a plot · 1–7 seeds · Space water · H harvest · F feed · N end day · S sell</span>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
